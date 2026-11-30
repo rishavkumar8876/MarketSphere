@@ -1,0 +1,10 @@
+# Default owners for MarketSphere
+* @rishavkumar8876
+
+# Database migrations require careful review
+/apps/api/migrations/ @rishavkumar8876
+
+# Security & infrastructure
+/apps/api/src/middleware/ @rishavkumar8876
+/.github/ @rishavkumar8876
+/docker-compose*.yml @rishavkumar8876

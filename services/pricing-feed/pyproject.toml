@@ -1,0 +1,20 @@
+[project]
+name = "marketsphere-pricing-feed"
+version = "1.0.0"
+description = "MarketSphere deterministic pricing, promotion, commission, and bulk catalog feed engine"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.32.0",
+  "pydantic>=2.10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "httpx>=0.28.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
