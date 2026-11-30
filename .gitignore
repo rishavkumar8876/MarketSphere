@@ -25,6 +25,7 @@ test-results/
 
 # Logs & OS
 *.log
+*.tsbuildinfo
 npm-debug.log*
 .DS_Store
 Thumbs.db
