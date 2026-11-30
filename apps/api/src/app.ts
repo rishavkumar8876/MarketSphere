@@ -18,6 +18,9 @@ import { ordersRouter } from './modules/orders/orders.routes.js';
 import { paymentsRouter, webhooksRouter } from './modules/payments/payments.routes.js';
 import { returnsRouter, supportRouter } from './modules/returns/returns.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
+import { shippingRouter, shippingWebhookRouter } from './modules/shipping/shipping.routes.js';
+import { uploadsRouter } from './modules/uploads/uploads.routes.js';
+import { recommendationsRouter } from './modules/recommendations/recommendations.routes.js';
 
 export const app = express();
 
@@ -86,6 +89,10 @@ app.use('/api/v1/checkout', checkoutRouter);
 app.use('/api/v1/orders', ordersRouter);
 app.use('/api/v1/payments', paymentsRouter);
 app.use('/api/v1/webhooks', webhooksRouter);
+app.use('/api/v1/webhooks', shippingWebhookRouter);
+app.use('/api/v1/warehouse', shippingRouter);
+app.use('/api/v1/uploads', uploadsRouter);
+app.use('/api/v1', recommendationsRouter);
 app.use('/api/v1', returnsRouter);
 app.use('/api/v1/support', supportRouter);
 app.use('/api/v1/admin', adminRouter);
