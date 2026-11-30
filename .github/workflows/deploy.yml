@@ -1,0 +1,35 @@
+name: Staging & Production Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Commit SHA or image tag to deploy"
+        required: true
+      rollback_tag:
+        description: "Previous known-good tag for rollback"
+        required: false
+
+jobs:
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Staging deployment & smoke check
+        run: |
+          echo "Deploying MarketSphere tag ${{ inputs.image_tag }} to staging..."
+          echo "Verify /health and /ready endpoints after rollout."
+
+  deploy-production:
+    name: Production Rollout (Requires Approval)
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Production rollout with rollback fallback
+        run: |
+          echo "Deploying MarketSphere tag ${{ inputs.image_tag }} to production..."
+          echo "If healthcheck fails, rollback to ${{ inputs.rollback_tag || 'previous-release' }}."

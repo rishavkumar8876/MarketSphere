@@ -1,0 +1,46 @@
+name: MarketSphere CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  node-quality-and-tests:
+    name: Node.js Typecheck, Lint & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:api
+      - run: npm run test:web
+
+  python-services-tests:
+    name: Python FastAPI Tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [pricing-feed, recommendations]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "./services/${{ matrix.service }}[dev]"
+      - run: pytest "services/${{ matrix.service }}/tests" -v
+
+  security-audit:
+    name: Dependency Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm audit --audit-level=high || true

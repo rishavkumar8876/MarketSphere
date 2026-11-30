@@ -3,6 +3,8 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
+import swaggerUi from 'swagger-ui-express';
+import { openApiSpec } from './docs/openapi.js';
 import { env } from './config/env.js';
 import { checkDbHealth } from './config/db.js';
 import { checkRedisHealth } from './config/redis.js';
@@ -77,6 +79,11 @@ app.get('/api/v1/status', (req, res) => {
     requestId: req.requestId,
   });
 });
+
+app.get('/docs.json', (_req, res) => {
+  res.status(200).json(openApiSpec);
+});
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 // Core API v1 routes
 app.use('/api/v1/auth', authRouter);
