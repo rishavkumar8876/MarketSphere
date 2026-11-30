@@ -8,6 +8,16 @@ import { checkDbHealth } from './config/db.js';
 import { checkRedisHealth } from './config/redis.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { authRouter } from './modules/auth/auth.routes.js';
+import { sellersRouter } from './modules/sellers/sellers.routes.js';
+import { catalogRouter, sellerCatalogRouter } from './modules/catalog/catalog.routes.js';
+import { warehouseRouter } from './modules/inventory/inventory.routes.js';
+import { cartRouter } from './modules/cart/cart.routes.js';
+import { checkoutRouter } from './modules/checkout/checkout.routes.js';
+import { ordersRouter } from './modules/orders/orders.routes.js';
+import { paymentsRouter, webhooksRouter } from './modules/payments/payments.routes.js';
+import { returnsRouter, supportRouter } from './modules/returns/returns.routes.js';
+import { adminRouter } from './modules/admin/admin.routes.js';
 
 export const app = express();
 
@@ -64,5 +74,20 @@ app.get('/api/v1/status', (req, res) => {
     requestId: req.requestId,
   });
 });
+
+// Core API v1 routes
+app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/sellers', sellersRouter);
+app.use('/api/v1/seller', sellerCatalogRouter);
+app.use('/api/v1', catalogRouter);
+app.use('/api/v1/warehouse', warehouseRouter);
+app.use('/api/v1/cart', cartRouter);
+app.use('/api/v1/checkout', checkoutRouter);
+app.use('/api/v1/orders', ordersRouter);
+app.use('/api/v1/payments', paymentsRouter);
+app.use('/api/v1/webhooks', webhooksRouter);
+app.use('/api/v1', returnsRouter);
+app.use('/api/v1/support', supportRouter);
+app.use('/api/v1/admin', adminRouter);
 
 app.use(errorHandler);
