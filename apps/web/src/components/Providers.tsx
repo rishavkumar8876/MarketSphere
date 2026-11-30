@@ -1,9 +1,11 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
-import { Provider } from 'react-redux';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { Provider, useDispatch } from 'react-redux';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { store } from '@/store';
+import { setCredentials, AuthUser } from '@/store/authSlice';
+import { apiFetch } from '@/lib/api';
 
 interface Toast {
   id: number;
@@ -15,6 +17,23 @@ const ToastContext = createContext<(msg: string, type?: 'success' | 'error') => 
 
 export function useToast() {
   return useContext(ToastContext);
+}
+
+function SessionRestorer() {
+  const dispatch = useDispatch();
+  useEffect(() => {
+    apiFetch<{ accessToken: string; user: AuthUser }>('/auth/refresh', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    })
+      .then((data) => {
+        if (data?.accessToken && data?.user) {
+          dispatch(setCredentials({ accessToken: data.accessToken, user: data.user }));
+        }
+      })
+      .catch(() => undefined);
+  }, [dispatch]);
+  return null;
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -32,6 +51,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
+        <SessionRestorer />
         <ToastContext.Provider value={showToast}>
           {children}
           <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">

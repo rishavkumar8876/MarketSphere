@@ -174,8 +174,8 @@ export async function rotateRefreshToken(rawRefreshToken: string) {
       throw new UnauthorizedError('Refresh token expired');
     }
 
-    const userRes = await client.query<{ id: string; email: string; is_active: boolean }>(
-      `SELECT id, email, is_active FROM users WHERE id = $1`,
+    const userRes = await client.query<{ id: string; email: string; full_name: string; is_active: boolean }>(
+      `SELECT id, email, full_name, is_active FROM users WHERE id = $1`,
       [existing.user_id]
     );
     const user = userRes.rows[0];
@@ -210,7 +210,17 @@ export async function rotateRefreshToken(rawRefreshToken: string) {
       [newTokenId, existing.id]
     );
 
-    return { accessToken: newAccessToken, refreshToken: newRefreshToken };
+    return {
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.full_name,
+        roles,
+        sellerId,
+      },
+    };
   });
 }
 
