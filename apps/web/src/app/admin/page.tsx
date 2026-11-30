@@ -38,10 +38,30 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const runSettlement = async () => {
+    try {
+      const res = await apiFetch<any[]>('/admin/settlements/run', {
+        method: 'POST',
+        token: accessToken,
+      });
+      toast(`Processed ${res.length} seller settlement(s)`);
+    } catch (err: any) {
+      toast(err.message || 'Settlement failed', 'error');
+    }
+  };
+
   return (
     <RoleGuard allowedRoles={['admin']}>
       <main className="mx-auto max-w-6xl px-4 py-10 space-y-8">
-        <h1 className="text-2xl font-bold text-slate-900">Marketplace Admin</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-slate-900">Marketplace Admin</h1>
+          <button
+            onClick={runSettlement}
+            className="rounded-md bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white"
+          >
+            Run Seller Settlements
+          </button>
+        </div>
         {overview && (
           <div className="grid gap-4 sm:grid-cols-4">
             <div className="rounded-xl border bg-white p-5">

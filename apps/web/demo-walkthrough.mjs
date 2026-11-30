@@ -134,12 +134,14 @@ async function runDemo() {
     await page.waitForURL(/\/support/);
     await pause(2000);
 
-    // 7. Marketplace Admin: Analytics + Seller Management
+    // 7. Marketplace Admin: Analytics, Run Settlements & Seller Management
     await page.getByRole('button', { name: 'Sign Out' }).click();
     await loginAs(page, 'admin@marketsphere.local');
     await page.getByRole('link', { name: 'Admin', exact: true }).click();
     await page.waitForURL(/\/admin/);
-    await pause(2200);
+    await pause(1500);
+    await page.getByRole('button', { name: 'Run Seller Settlements' }).click();
+    await pause(1800);
 
     // 8. Swagger API Docs & Mailpit Email Sandbox
     await page.goto(API_DOCS_URL, { waitUntil: 'networkidle' });
