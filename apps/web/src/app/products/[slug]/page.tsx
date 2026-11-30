@@ -26,6 +26,7 @@ interface ProductDetail {
   brand: string | null;
   seller_name: string;
   category_slug: string | null;
+  image_url: string | null;
   variants: Variant[];
   reviews: { id: string; rating: number; comment: string | null; author_name: string }[];
 }
@@ -98,7 +99,7 @@ export default function ProductDetailPage() {
       <div className="rounded-xl bg-white p-6 sm:p-8 border border-slate-200 shadow-sm grid gap-8 lg:grid-cols-12">
         {/* Left: Product Visual */}
         <div className="lg:col-span-4">
-          <ProductVisual slug={data.slug} categorySlug={data.category_slug} size="lg" />
+          <ProductVisual slug={data.slug} imageUrl={data.image_url} categorySlug={data.category_slug} title={data.title} size="lg" />
         </div>
 
         {/* Center: Details & Variant Selector */}

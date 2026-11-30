@@ -16,6 +16,19 @@ export function Navbar() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [category, setCategory] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const { data: suggestionsData } = useQuery({
+    queryKey: ['nav-search', searchQuery, category],
+    enabled: searchQuery.trim().length >= 2,
+    queryFn: () => {
+      const qs = new URLSearchParams({ q: searchQuery.trim(), limit: '5' });
+      if (category) qs.set('category', category);
+      return apiFetch<{ items: { id: string; title: string; slug: string; min_price_cents: string | null }[] }>(
+        `/products?${qs.toString()}`
+      );
+    },
+  });
 
   const { data: cartData } = useQuery({
     queryKey: ['cart'],
@@ -63,34 +76,59 @@ export function Navbar() {
             </div>
           </div>
 
-          {/* Central Search Bar */}
-          <form onSubmit={handleSearch} className="flex-1 min-w-[220px] flex h-10 rounded-md overflow-hidden shadow-sm focus-within:ring-2 focus-within:ring-[#febd69]">
-            <select
-              aria-label="Category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="hidden sm:block bg-slate-100 text-slate-700 text-xs font-medium px-2.5 border-r border-slate-300 focus:outline-none cursor-pointer"
-            >
-              <option value="">All</option>
-              <option value="electronics">Electronics</option>
-              <option value="home-living">Home &amp; Living</option>
-              <option value="accessories">Accessories</option>
-            </select>
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search MarketSphere for headphones, keyboards, coffee sets..."
-              className="flex-1 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
-            />
-            <button
-              type="submit"
-              aria-label="Search"
-              className="bg-[#febd69] hover:bg-[#f3a847] text-slate-900 px-4 flex items-center justify-center transition"
-            >
-              <Search className="h-5 w-5" />
-            </button>
-          </form>
+          {/* Central Search Bar with Live Autocomplete */}
+          <div className="flex-1 min-w-[220px] relative">
+            <form onSubmit={(e) => { setShowSuggestions(false); handleSearch(e); }} className="flex h-10 rounded-md overflow-hidden shadow-sm focus-within:ring-2 focus-within:ring-[#febd69]">
+              <select
+                aria-label="Category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="hidden sm:block bg-slate-100 text-slate-700 text-xs font-medium px-2.5 border-r border-slate-300 focus:outline-none cursor-pointer"
+              >
+                <option value="">All</option>
+                <option value="electronics">Electronics</option>
+                <option value="home-living">Home &amp; Living</option>
+                <option value="accessories">Accessories</option>
+              </select>
+              <input
+                type="search"
+                value={searchQuery}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                placeholder="Search MarketSphere for headphones, keyboards, coffee sets..."
+                className="flex-1 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Search"
+                className="bg-[#febd69] hover:bg-[#f3a847] text-slate-900 px-4 flex items-center justify-center transition"
+              >
+                <Search className="h-5 w-5" />
+              </button>
+            </form>
+
+            {showSuggestions && searchQuery.trim().length >= 2 && (suggestionsData?.items?.length ?? 0) > 0 && (
+              <div className="absolute left-0 right-0 top-11 z-50 rounded-lg bg-white border border-slate-200 shadow-xl overflow-hidden text-slate-900">
+                {suggestionsData!.items.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/products/${item.slug}`}
+                    onClick={() => setShowSuggestions(false)}
+                    className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-amber-50 border-b last:border-b-0"
+                  >
+                    <span className="font-medium truncate">{item.title}</span>
+                    <span className="text-xs font-bold text-indigo-600 ml-3 shrink-0">
+                      {item.min_price_cents ? `$${(Number(item.min_price_cents) / 100).toFixed(2)}` : ''}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Account & Auth */}
           <div className="flex items-center gap-2 sm:gap-4 text-xs">

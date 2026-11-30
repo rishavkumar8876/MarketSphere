@@ -15,10 +15,13 @@ import {
   Home,
   Watch,
   Tag,
+  Clock,
 } from 'lucide-react';
-import { apiFetch, formatMoney } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 import { RootState } from '@/store';
 import { ProductVisual } from '@/components/ProductVisual';
+import { ProductCard, StorefrontProduct } from '@/components/ProductCard';
+import { QuickViewModal } from '@/components/QuickViewModal';
 
 const HERO_SLIDES = [
   {
@@ -47,18 +50,6 @@ const HERO_SLIDES = [
   },
 ];
 
-interface ProductItem {
-  id: string;
-  title: string;
-  slug: string;
-  brand: string | null;
-  seller_name: string;
-  category_name: string | null;
-  category_slug: string | null;
-  min_price_cents: string | null;
-  available_qty: number;
-}
-
 interface RecommendationResp {
   strategy: string;
   items: {
@@ -73,6 +64,8 @@ interface RecommendationResp {
 
 export default function HomePage() {
   const [slideIdx, setSlideIdx] = useState(0);
+  const [quickViewSlug, setQuickViewSlug] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(4 * 3600 + 23 * 60 + 15);
   const { user } = useSelector((s: RootState) => s.auth);
 
   useEffect(() => {
@@ -82,10 +75,21 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const tick = setInterval(() => {
+      setSecondsLeft((s) => (s > 0 ? s - 1 : 4 * 3600));
+    }, 1000);
+    return () => clearInterval(tick);
+  }, []);
+
+  const hrs = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
+  const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
+  const secs = String(secondsLeft % 60).padStart(2, '0');
+
   const { data: productsData, isLoading } = useQuery({
     queryKey: ['home-products'],
     queryFn: () =>
-      apiFetch<{ items: ProductItem[] }>('/products?limit=8&sort=newest'),
+      apiFetch<{ items: StorefrontProduct[] }>('/products?limit=8&sort=newest'),
   });
 
   const { data: recsData } = useQuery({
@@ -182,12 +186,14 @@ export default function HomePage() {
           ))}
         </section>
 
-        {/* Live Featured Products Grid */}
+        {/* Live Featured Products Grid with Countdown & Quick View */}
         <section className="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
-          <div className="flex items-center justify-between mb-5">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div className="flex flex-wrap items-center gap-3">
               <h2 className="text-xl font-bold text-slate-900">Featured Marketplace Deals</h2>
-              <p className="text-xs text-slate-500">Live stock &amp; pricing from verified MarketSphere sellers</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-xs font-bold text-rose-700">
+                <Clock className="h-3.5 w-3.5" /> Ends in {hrs}:{mins}:{secs}
+              </span>
             </div>
             <Link href="/products" className="text-sm font-semibold text-indigo-600 hover:underline">
               See all products →
@@ -197,60 +203,23 @@ export default function HomePage() {
           {isLoading ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-72 rounded-lg bg-slate-100 animate-pulse" />
+                <div key={n} className="h-80 rounded-xl bg-slate-100 animate-pulse" />
               ))}
             </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {(productsData?.items ?? []).map((p) => (
-                <Link
+                <ProductCard
                   key={p.id}
-                  href={`/products/${p.slug}`}
-                  className="group rounded-lg border border-slate-200 p-4 hover:shadow-md hover:border-amber-400 transition flex flex-col justify-between bg-white"
-                >
-                  <div>
-                    <ProductVisual slug={p.slug} categorySlug={p.category_slug} />
-                    <div className="mt-3">
-                      <span className="text-[11px] font-semibold uppercase tracking-wide text-indigo-600">
-                        {p.category_name || 'Marketplace'}
-                      </span>
-                      <h3 className="mt-1 font-semibold text-slate-900 group-hover:text-indigo-700 line-clamp-2 text-sm">
-                        {p.title}
-                      </h3>
-                      <div className="mt-1.5 flex items-center gap-1 text-amber-500">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <Star key={s} className="h-3.5 w-3.5 fill-current" />
-                        ))}
-                        <span className="text-xs text-slate-500 ml-1">(4.8)</span>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-500">by {p.seller_name}</p>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100">
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-lg font-extrabold text-slate-900">
-                        {p.min_price_cents ? formatMoney(p.min_price_cents) : 'N/A'}
-                      </span>
-                      {p.available_qty === 1 ? (
-                        <span className="text-[11px] font-bold text-rose-600">Only 1 left!</span>
-                      ) : p.available_qty > 0 ? (
-                        <span className="text-[11px] font-semibold text-emerald-700">In Stock</span>
-                      ) : (
-                        <span className="text-[11px] font-semibold text-slate-400">Out of Stock</span>
-                      )}
-                    </div>
-                    <span className="mt-2 block w-full text-center rounded-md bg-[#ffd814] group-hover:bg-[#f7ca00] py-1.5 text-xs font-bold text-slate-900 transition">
-                      View Options
-                    </span>
-                  </div>
-                </Link>
+                  product={p}
+                  onQuickView={(slug) => setQuickViewSlug(slug)}
+                />
               ))}
             </div>
           )}
         </section>
 
-        {/* Python Recommendation Service Carousel */}
+        {/* Python Recommendation Service Strip */}
         {recsData && recsData.items.length > 0 && (
           <section className="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
             <div className="flex items-center gap-2 mb-4">
@@ -265,9 +234,9 @@ export default function HomePage() {
                 <Link
                   key={item.product_id}
                   href={`/products/${item.slug}`}
-                  className="rounded-lg border border-slate-200 p-4 hover:border-indigo-300 transition flex flex-col gap-2"
+                  className="group rounded-lg border border-slate-200 p-4 hover:border-indigo-300 hover:shadow-md transition flex flex-col gap-2"
                 >
-                  <ProductVisual slug={item.slug} categorySlug={item.category} />
+                  <ProductVisual slug={item.slug} categorySlug={item.category} title={item.title} />
                   <h3 className="font-semibold text-sm text-slate-900 line-clamp-1">{item.title}</h3>
                   <p className="text-xs text-slate-500 line-clamp-2">{item.reason}</p>
                 </Link>
@@ -301,6 +270,10 @@ export default function HomePage() {
           </div>
         </section>
       </div>
+
+      {quickViewSlug && (
+        <QuickViewModal slug={quickViewSlug} onClose={() => setQuickViewSlug(null)} />
+      )}
     </main>
   );
 }

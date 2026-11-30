@@ -1,39 +1,55 @@
-import { Headphones, Keyboard, Coffee, Briefcase, Package } from 'lucide-react';
+'use client';
+
+import { useState } from 'react';
+import { Package } from 'lucide-react';
+
+const SLUG_IMAGE_MAP: Record<string, string> = {
+  'noise-canceling-wireless-headphones': '/images/products/headphones.jpg',
+  'mechanical-keyboard-75': '/images/products/keyboard.jpg',
+  'ceramic-pour-over-coffee-set': '/images/products/coffee-set.jpg',
+  'limited-leather-laptop-sleeve': '/images/products/laptop-sleeve.jpg',
+};
+
+export function resolveProductImage(slug?: string, imageUrl?: string | null): string | null {
+  if (imageUrl) return imageUrl;
+  if (slug && SLUG_IMAGE_MAP[slug]) return SLUG_IMAGE_MAP[slug];
+  if (slug?.includes('headphone')) return '/images/products/headphones.jpg';
+  if (slug?.includes('keyboard')) return '/images/products/keyboard.jpg';
+  if (slug?.includes('coffee')) return '/images/products/coffee-set.jpg';
+  if (slug?.includes('sleeve')) return '/images/products/laptop-sleeve.jpg';
+  return null;
+}
 
 export function ProductVisual({
   slug,
-  categorySlug,
+  imageUrl,
+  title = 'Product',
   size = 'md',
 }: {
   slug?: string;
+  imageUrl?: string | null;
   categorySlug?: string | null;
+  title?: string;
   size?: 'sm' | 'md' | 'lg';
 }) {
-  const heightClass = size === 'lg' ? 'h-72' : size === 'sm' ? 'h-24 w-24' : 'h-44';
-  const iconClass = size === 'lg' ? 'h-20 w-20' : size === 'sm' ? 'h-9 w-9' : 'h-14 w-14';
-
-  let Icon = Package;
-  let gradient = 'from-slate-100 to-slate-200 text-slate-600';
-
-  if (slug?.includes('headphone')) {
-    Icon = Headphones;
-    gradient = 'from-indigo-50 via-blue-50 to-slate-100 text-indigo-600';
-  } else if (slug?.includes('keyboard')) {
-    Icon = Keyboard;
-    gradient = 'from-slate-100 via-zinc-100 to-slate-200 text-slate-700';
-  } else if (slug?.includes('coffee') || categorySlug === 'home-living') {
-    Icon = Coffee;
-    gradient = 'from-amber-50 via-orange-50 to-stone-100 text-amber-700';
-  } else if (slug?.includes('sleeve') || categorySlug === 'accessories') {
-    Icon = Briefcase;
-    gradient = 'from-emerald-50 via-teal-50 to-slate-100 text-emerald-700';
-  }
+  const [imgError, setImgError] = useState(false);
+  const src = resolveProductImage(slug, imageUrl);
+  const heightClass = size === 'lg' ? 'h-80' : size === 'sm' ? 'h-20 w-20' : 'h-48';
 
   return (
     <div
-      className={`${heightClass} rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center relative overflow-hidden`}
+      className={`${heightClass} w-full rounded-lg bg-white border border-slate-100 flex items-center justify-center relative overflow-hidden p-3`}
     >
-      <Icon className={`${iconClass} drop-shadow-sm`} />
+      {src && !imgError ? (
+        <img
+          src={src}
+          alt={title}
+          onError={() => setImgError(true)}
+          className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+        />
+      ) : (
+        <Package className="h-12 w-12 text-slate-300" />
+      )}
     </div>
   );
 }

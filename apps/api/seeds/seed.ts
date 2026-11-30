@@ -131,6 +131,7 @@ async function seed() {
         slug: 'noise-canceling-wireless-headphones',
         description: 'Studio-grade ANC headphones with 40-hour battery life and USB-C fast charging.',
         brand: 'TechNova',
+        imageUrl: '/images/products/headphones.jpg',
         sku: 'TN-ANC-BLK-01',
         variantTitle: 'Matte Black',
         priceCents: 19900,
@@ -143,6 +144,7 @@ async function seed() {
         slug: 'mechanical-keyboard-75',
         description: 'Hot-swappable aluminum mechanical keyboard with tactile switches.',
         brand: 'TechNova',
+        imageUrl: '/images/products/keyboard.jpg',
         sku: 'TN-KB75-GRY-01',
         variantTitle: 'Space Gray / Tactile',
         priceCents: 12900,
@@ -155,6 +157,7 @@ async function seed() {
         slug: 'ceramic-pour-over-coffee-set',
         description: 'Hand-glazed stoneware dripper and carafe for specialty coffee.',
         brand: 'UrbanCraft',
+        imageUrl: '/images/products/coffee-set.jpg',
         sku: 'UC-COF-WHT-01',
         variantTitle: 'Matte White',
         priceCents: 5400,
@@ -167,6 +170,7 @@ async function seed() {
         slug: 'limited-leather-laptop-sleeve',
         description: 'Full-grain vegetable-tanned sleeve for 14-inch laptops.',
         brand: 'UrbanCraft',
+        imageUrl: '/images/products/laptop-sleeve.jpg',
         sku: 'UC-SLV-BRN-14',
         variantTitle: 'Chestnut 14"',
         priceCents: 7900,
@@ -176,11 +180,11 @@ async function seed() {
 
     for (const item of catalog) {
       const prodRes = await client.query<{ id: string }>(
-        `INSERT INTO products (seller_id, category_id, title, slug, description, brand, status)
-         VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE')
-         ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title
+        `INSERT INTO products (seller_id, category_id, title, slug, description, brand, image_url, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE')
+         ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, image_url = EXCLUDED.image_url
          RETURNING id`,
-        [sellerIds[item.sellerSlug], catIds[item.catSlug], item.title, item.slug, item.description, item.brand]
+        [sellerIds[item.sellerSlug], catIds[item.catSlug], item.title, item.slug, item.description, item.brand, item.imageUrl]
       );
 
       const varRes = await client.query<{ id: string }>(
