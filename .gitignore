@@ -31,5 +31,5 @@ npm-debug.log*
 Thumbs.db
 
 # Uploads / local temp
-uploads/
-tmp/
+/uploads/
+/tmp/
